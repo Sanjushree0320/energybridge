@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="relative min-h-[80vh] pt-12 pb-20">
+    <!-- Background Glows -->
+    <div class="absolute top-0 right-1/4 w-96 h-96 bg-neon/5 rounded-full blur-[100px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <!-- Header -->
+        <div class="text-center mb-12 animate-fade-in-up">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4">
+                Appliance <span class="neon-text">Scanner</span>
+            </h1>
+            <p class="text-slate-400 max-w-2xl mx-auto">
+                Use your camera to identify high-energy appliances and get instant saving recommendations. 
+                Bridging the technical gap for everyday energy saving.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+            <!-- Camera View -->
+            <div class="bg-dark-card border border-white/10 rounded-3xl p-6 shadow-2xl animate-fade-in-up">
+                <div class="relative aspect-video bg-black rounded-2xl overflow-hidden mb-6 border border-white/5 ring-1 ring-neon/20">
+                    <video id="webcam" autoplay playsinline class="w-full h-full object-cover"></video>
+                    <canvas id="canvas" class="hidden"></canvas>
+                    
+                    <!-- Scanner UI Overlay -->
+                    <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+                        <div class="w-64 h-64 border-2 border-neon/50 rounded-3xl relative overflow-hidden">
+                            <div class="absolute inset-0 bg-neon/10 animate-pulse"></div>
+                            <!-- Scanning line -->
+                            <div class="absolute top-0 left-0 w-full h-1 bg-neon shadow-[0_0_15px_rgba(0,255,156,0.8)] animate-scan"></div>
+                        </div>
+                    </div>
+
+                    <div id="camera-error" class="absolute inset-0 bg-dark-card flex flex-col items-center justify-center p-8 text-center hidden">
+                        <i class="fa-solid fa-camera-slash text-4xl text-slate-500 mb-4"></i>
+                        <p class="text-slate-300">Camera access denied or not available. Please ensure you have granted permissions.</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <button id="start-scan" class="neon-btn-solid px-8 py-3 rounded-full text-sm font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-qrcode"></i> Start AI Scan
+                    </button>
+                    <button id="toggle-camera" class="neon-btn-outline px-8 py-3 rounded-full text-sm font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-camera"></i> Toggle Camera
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div id="results-panel" class="space-y-6 animate-fade-in-up" style="animation-delay:0.2s">
+                <div class="bg-dark-card border border-white/10 rounded-3xl p-8 h-full min-h-[400px] flex flex-col justify-center text-center relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-neon/5 rounded-bl-full blur-2xl"></div>
+                    
+                    <div id="idle-state" class="space-y-4">
+                        <div class="w-20 h-20 bg-dark-800 rounded-full flex items-center justify-center mx-auto text-slate-500 border border-white/5 mb-6">
+                            <i class="fa-solid fa-microchip text-3xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-white">AI Analysis Pending</h2>
+                        <p class="text-slate-400">Position the appliance in the frame and click "Start AI Scan" to begin identification.</p>
+                    </div>
+
+                    <div id="scanning-state" class="hidden space-y-6">
+                        <div class="relative w-24 h-24 mx-auto mb-8">
+                            <div class="absolute inset-0 rounded-full border-4 border-neon/20 animate-ping"></div>
+                            <div class="absolute inset-0 rounded-full border-4 border-t-neon animate-spin"></div>
+                            <div class="absolute inset-0 flex items-center justify-center text-neon">
+                                <i class="fa-solid fa-bolt text-2xl"></i>
+                            </div>
+                        </div>
+                        <h2 class="text-2xl font-bold text-white tracking-tight">Analyzing Hardware...</h2>
+                        <p class="text-neon text-sm font-medium animate-pulse">Running Neural Inference</p>
+                    </div>
+
+                    <div id="result-state" class="hidden space-y-6 text-left">
+                        <div class="flex items-center gap-4 mb-6">
+                            <div id="appliance-icon" class="w-16 h-16 bg-neon/10 border border-neon/30 text-neon rounded-2xl flex items-center justify-center text-3xl">
+                                <i class="fa-solid fa-fan"></i>
+                            </div>
+                            <div>
+                                <h3 id="appliance-name" class="text-2xl font-bold text-white">Ceiling Fan</h3>
+                                <p class="text-neon text-sm">Confidence: 98.4%</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-dark-800 p-4 rounded-2xl border border-white/5">
+                                <p class="text-slate-500 text-xs mb-1 uppercase tracking-wider">Estimated Power</p>
+                                <p id="power-val" class="text-xl font-bold text-white">75W <span class="text-xs text-slate-400">/hr</span></p>
+                            </div>
+                            <div class="bg-dark-800 p-4 rounded-2xl border border-white/5">
+                                <p class="text-slate-500 text-xs mb-1 uppercase tracking-wider">Monthly Cost</p>
+                                <p id="cost-val" class="text-xl font-bold text-neon">₹182 <span class="text-xs text-slate-400">/avg</span></p>
+                            </div>
+                        </div>
+
+                        <div class="bg-neon/5 border border-neon/20 p-6 rounded-2xl">
+                            <h4 class="text-white font-bold mb-3 flex items-center gap-2">
+                                <i class="fa-solid fa-leaf text-neon"></i> Eco-Saving Tip
+                            </h4>
+                            <p id="saving-tip" class="text-slate-300 text-sm leading-relaxed">
+                                Switch to a BLDC motor fan for up to 60% energy savings. Ensure the blades are clean to maintain optimal airflow efficiency.
+                            </p>
+                        </div>
+                        
+                        <div class="pt-4">
+                            <button id="reset-scan" class="text-slate-400 hover:text-white text-sm transition-colors flex items-center gap-2">
+                                <i class="fa-solid fa-rotate-left"></i> Scan another appliance
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes scan {
+        0% { top: 0; }
+        100% { top: 100%; }
+    }
+    .animate-scan {
+        animation: scan 2s linear infinite;
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<!-- TensorFlow.js and MobileNet -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const video = document.getElementById('webcam');
+        const canvas = document.getElementById('canvas');
+        const startBtn = document.getElementById('start-scan');
+        const toggleBtn = document.getElementById('toggle-camera');
+        const resetBtn = document.getElementById('reset-scan');
+        
+        const idleState = document.getElementById('idle-state');
+        const scanningState = document.getElementById('scanning-state');
+        const resultState = document.getElementById('result-state');
+        
+        const applianceName = document.getElementById('appliance-name');
+        const powerVal = document.getElementById('power-val');
+        const costVal = document.getElementById('cost-val');
+        const savingTip = document.getElementById('saving-tip');
+        const confidenceText = resultState.querySelector('.text-neon.text-sm');
+        const applianceIcon = document.getElementById('appliance-icon').querySelector('i');
+
+        let stream = null;
+        let net = null;
+
+        // Load MobileNet
+        async function loadModel() {
+            startBtn.disabled = true;
+            startBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Loading AI...';
+            net = await mobilenet.load();
+            startBtn.disabled = false;
+            startBtn.innerHTML = '<i class="fa-solid fa-qrcode"></i> Start AI Scan';
+        }
+
+        loadModel();
+
+        // Start Camera
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'environment', width: 640, height: 480 } 
+                });
+                video.srcObject = stream;
+            } catch (err) {
+                console.error("Error accessing camera:", err);
+                document.getElementById('camera-error').classList.remove('hidden');
+            }
+        }
+
+        startCamera();
+
+        const applianceData = {
+            'fan': { name: "Ceiling Fan", icon: "fa-fan", power: "75W", cost: "₹182", tip: "Switch to a BLDC motor fan for up to 60% energy savings." },
+            'ac': { name: "Air Conditioner", icon: "fa-snowflake", power: "1500W", cost: "₹2,160", tip: "Setting AC to 24°C instead of 18°C can save up to 25% on your electricity bill." },
+            'tv': { name: "Television", icon: "fa-tv", power: "100W", cost: "₹240", tip: "Lower the brightness and use sleep timers to reduce idle power consumption." },
+            'fridge': { name: "Refrigerator", icon: "fa-temperature-low", power: "300W", cost: "₹720", tip: "Defrost regularly and check the door seals for energy leakage." },
+            'washing_machine': { name: "Washing Machine", icon: "fa-soap", power: "500W", cost: "₹450", tip: "Run full loads and use cold water cycles to save on heating power." },
+            'laptop': { name: "Laptop", icon: "fa-laptop", power: "60W", cost: "₹140", tip: "Use power-saving modes and unplug when fully charged." },
+            'microwave': { name: "Microwave Oven", icon: "fa-microchip", power: "1200W", cost: "₹350", tip: "Keep the interior clean for better heating efficiency." },
+            'bulb': { name: "LED Bulb / Lighting", icon: "fa-lightbulb", power: "9W", cost: "₹25", tip: "Switch to smart bulbs for automated scheduling and better efficiency." }
+        };
+
+        const labelMapping = (label) => {
+            const l = label.toLowerCase();
+            if (l.includes('fan')) return 'fan';
+            if (l.includes('refrigerator') || l.includes('fridge')) return 'fridge';
+            if (l.includes('television') || l.includes('screen') || l.includes('monitor')) return 'tv';
+            if (l.includes('laptop') || l.includes('notebook')) return 'laptop';
+            if (l.includes('microwave')) return 'microwave';
+            if (l.includes('washer') || l.includes('washing machine')) return 'washing_machine';
+            if (l.includes('air conditioner') || l.includes('heaters')) return 'ac';
+            if (l.includes('bulb') || l.includes('lamp') || l.includes('light')) return 'bulb';
+            return null;
+        };
+
+        startBtn.addEventListener('click', async () => {
+            if (!net) return;
+
+            idleState.classList.add('hidden');
+            scanningState.classList.remove('hidden');
+            resultState.classList.add('hidden');
+
+            try {
+                // Perform classification
+                const result = await net.classify(video);
+                console.log("Detections:", result);
+
+                // Find a matching appliance
+                let match = null;
+                let topResult = result[0];
+
+                for (let r of result) {
+                    const key = labelMapping(r.className);
+                    if (key) {
+                        match = { ...applianceData[key], confidence: r.probability };
+                        break;
+                    }
+                }
+
+                if (!match) {
+                    // Fallback to highest confidence even if not in mapping, or just show the top result generic
+                    applianceName.textContent = topResult.className.split(',')[0];
+                    powerVal.innerHTML = 'Variable <span class="text-xs text-slate-400">/hr</span>';
+                    costVal.innerHTML = 'Calculating...';
+                    savingTip.textContent = "Ensure this device is turned off when not in use to maintain grid balance.";
+                    applianceIcon.className = `fa-solid fa-microchip`;
+                    confidenceText.textContent = `Confidence: ${(topResult.probability * 100).toFixed(1)}%`;
+                } else {
+                    applianceName.textContent = match.name;
+                    powerVal.innerHTML = `${match.power} <span class="text-xs text-slate-400">/hr</span>`;
+                    costVal.innerHTML = `${match.cost} <span class="text-xs text-slate-400">/avg</span>`;
+                    savingTip.textContent = match.tip;
+                    applianceIcon.className = `fa-solid ${match.icon}`;
+                    confidenceText.textContent = `Confidence: ${(match.confidence * 100).toFixed(1)}%`;
+                }
+
+                scanningState.classList.add('hidden');
+                resultState.classList.remove('hidden');
+                
+                // Award Eco Points
+                if (localStorage.getItem('ecoPoints')) {
+                    let pts = parseInt(localStorage.getItem('ecoPoints'));
+                    pts += 15;
+                    localStorage.setItem('ecoPoints', pts);
+                    window.dispatchEvent(new Event('storage'));
+                }
+
+            } catch (err) {
+                console.error("Scanning error:", err);
+                resetBtn.click();
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            resultState.classList.add('hidden');
+            idleState.classList.remove('hidden');
+        });
+
+        toggleBtn.addEventListener('click', () => {
+             if (stream) {
+                 stream.getTracks().forEach(track => track.stop());
+                 video.srcObject = null;
+                 startCamera();
+             }
+        });
+    });
+</script>
+{% endblock %}

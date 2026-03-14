@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="relative min-h-[80vh] pt-12">
+    <!-- Background Glows -->
+    <div class="absolute top-0 left-1/4 w-96 h-96 bg-neon/5 rounded-full blur-[100px] pointer-events-none"></div>
+    <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-neon/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <!-- Header -->
+        <div class="text-center mb-12 animate-fade-in-up">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4">
+                Energy <span class="neon-text">Access Map</span>
+            </h1>
+            <p class="text-slate-400 max-w-2xl mx-auto">
+                Visualizing electricity access gaps and renewable energy potential across the region.
+                Helping bridging the gap between urban and rural energy availability.
+            </p>
+        </div>
+
+        <!-- Map Container -->
+        <div class="bg-dark-card border border-white/10 rounded-3xl p-4 shadow-2xl relative overflow-hidden animate-fade-in-up" style="animation-delay: 0.2s">
+            <div id="energy-map" class="w-full h-[600px] rounded-2xl border border-white/5 shadow-inner"></div>
+            
+            <!-- Legend overlay -->
+            <div class="absolute bottom-10 left-10 z-[1000] bg-dark-card/90 backdrop-blur-md border border-white/10 p-4 rounded-xl shadow-xl text-xs space-y-3">
+                <h4 class="font-bold text-white uppercase tracking-wider mb-2">Map Legend</h4>
+                <div class="flex items-center gap-3">
+                    <span class="w-4 h-4 rounded-full bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]"></span>
+                    <span class="text-slate-300">Limited Access (Rural)</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="w-4 h-4 rounded-full bg-yellow-400 shadow-[0_0_10px_rgba(250,204,21,0.5)]"></span>
+                    <span class="text-slate-300">High Solar Potential</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="w-4 h-4 rounded-full bg-blue-400 shadow-[0_0_10px_rgba(96,165,250,0.5)]"></span>
+                    <span class="text-slate-300">High Wind Potential</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Info Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12 pb-20">
+            <div class="feature-card p-8 rounded-3xl animate-fade-in-up" style="animation-delay: 0.4s">
+                <div class="w-12 h-12 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-500 mb-6">
+                    <i class="fa-solid fa-plug-circle-xmark text-xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-3">Identify Gaps</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    Pinpointing rural areas where stable electricity is a challenge, enabling targeted subsidy deployment.
+                </p>
+            </div>
+            
+            <div class="feature-card p-8 rounded-3xl animate-fade-in-up" style="animation-delay: 0.5s">
+                <div class="w-12 h-12 rounded-2xl bg-yellow-500/10 border border-yellow-500/30 flex items-center justify-center text-yellow-500 mb-6">
+                    <i class="fa-solid fa-sun text-xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-3">Solar Siting</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    Analyzing solar irradiance data to find the best locations for new microgrid installations.
+                </p>
+            </div>
+
+            <div class="feature-card p-8 rounded-3xl animate-fade-in-up" style="animation-delay: 0.6s">
+                <div class="w-12 h-12 rounded-2xl bg-neon/10 border border-neon/30 flex items-center justify-center text-neon mb-6">
+                    <i class="fa-solid fa-chart-line text-xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-3">Urban Impact</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    Helping urban users understand where their energy conservation efforts can most help rural grid stability.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Initialize Map (Centered over a dummy region, e.g., mock India coords)
+        const map = L.map('energy-map', {
+            zoomControl: false
+        }).setView([20.5937, 78.9629], 5);
+
+        L.control.zoom({ position: 'topright' }).addTo(map);
+
+        // Dark Theme Tiles
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 20
+        }).addTo(map);
+
+        // Mock Data for Energy Access
+        const regions = [
+            { name: "Rural Sector A", pos: [23.0, 72.0], type: "limited", desc: "Limited access, 4 hours/day availability." },
+            { name: "Solar Valley", pos: [26.0, 70.0], type: "solar", desc: "Optimal solar exposure (5.5 kWh/m2/day)." },
+            { name: "Wind Coastal Belt", pos: [19.0, 73.0], type: "wind", desc: "High wind velocity potential (average 7m/s)." },
+            { name: "Rural Village X", pos: [21.0, 82.0], type: "limited", desc: "Off-grid community seeking solar microgrid." },
+            { name: "Southern Solar Hub", pos: [13.0, 77.0], type: "solar", desc: "Expanding solar farm region." }
+        ];
+
+        regions.forEach(r => {
+            let color = "#ef4444"; // red
+            if (r.type === "solar") color = "#facc15"; // yellow
+            if (r.type === "wind") color = "#60a5fa"; // blue
+
+            const circle = L.circle(r.pos, {
+                color: color,
+                fillColor: color,
+                fillOpacity: 0.5,
+                radius: 100000
+            }).addTo(map);
+
+            circle.bindPopup(`
+                <div class="bg-dark-card text-white p-1">
+                    <h5 class="font-bold text-neon mb-1">${r.name}</h5>
+                    <p class="text-xs text-slate-400">${r.desc}</p>
+                </div>
+            `, {
+                className: 'custom-popup'
+            });
+        });
+
+        // Points for interacting
+        if (localStorage.getItem('ecoPoints')) {
+            let pts = parseInt(localStorage.getItem('ecoPoints'));
+            pts += 5; // Earn points for exploring the map
+            localStorage.setItem('ecoPoints', pts);
+            window.dispatchEvent(new Event('storage'));
+        }
+    });
+</script>
+
+<style>
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+        background: #111823 !important;
+        border: 1px solid rgba(0, 255, 156, 0.2);
+        color: white !important;
+    }
+    .leaflet-container {
+        background: #0b0f14 !important;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="bg-darker border-t border-neon/10 py-16 relative overflow-hidden">
+    <!-- Ambient Green Glow behind header -->
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-neon/10 rounded-full blur-[100px] pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center animate-fade-in-up relative z-10">
+        <div class="w-16 h-16 mx-auto bg-neon/10 rounded-2xl border border-neon/30 flex items-center justify-center text-neon mb-6 shadow-[0_0_20px_rgba(0,255,156,0.3)] float-anim">
+            <i class="fa-solid fa-bolt-lightning text-3xl"></i>
+        </div>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4">Electricity Usage <span class="neon-text">& CO₂ Tracker</span></h1>
+        <p class="text-xl text-slate-400 max-w-3xl mx-auto">Input your monthly units to predict your bill, calculate your carbon footprint, and get intelligent tips to save.</p>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-fade-in-up">
+        
+        <!-- Input Section -->
+        <div class="lg:col-span-1">
+            <div class="bg-dark-card rounded-3xl p-8 shadow-[0_0_30px_rgba(0,0,0,0.5)] border border-white/5 sticky top-28 backdrop-blur-md">
+                <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-2 border-b border-white/10 pb-4">
+                    <i class="fa-solid fa-pencil neon-text"></i> Enter Data
+                </h2>
+                
+                <form id="tracker-form" class="space-y-6">
+                    <div>
+                        <label for="units" class="block text-sm font-semibold text-slate-300 mb-2">Monthly Usage (kWh / Units)</label>
+                        <div class="relative">
+                            <input type="number" id="units" required min="1" step="0.1" placeholder="e.g., 250" class="w-full px-4 py-4 text-lg rounded-xl border border-white/10 focus:ring-1 focus:ring-neon focus:border-neon outline-none transition-shadow pl-14 bg-dark-800 font-bold text-white placeholder-slate-500 shadow-inner">
+                            <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-neon">
+                                <i class="fa-solid fa-plug"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="w-full neon-btn-solid text-dark py-4 px-8 rounded-xl transition-all shadow-[0_0_15px_rgba(0,255,156,0.4)] flex justify-center items-center gap-3 font-bold text-lg">
+                        Analyze Usage <i class="fa-solid fa-chart-pie"></i>
+                    </button>
+                </form>
+
+                <div class="mt-8 pt-8 border-t border-white/10">
+                    <h3 class="font-semibold text-slate-300 mb-3 text-sm uppercase tracking-wider neon-text">How to read your meter?</h3>
+                    <div class="bg-dark-800 p-4 rounded-xl border border-white/5 text-sm text-slate-400 shadow-inner">
+                        <p>Look for the LCD screen or dials on your home's electricity meter. Your "Units" for the month is the current reading minus last month's reading. 1 Unit = 1 kWh.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard / Results Section -->
+        <div class="lg:col-span-2">
+            <!-- Blank State -->
+            <div id="tracker-empty" class="h-full bg-dark-card rounded-3xl border-2 border-dashed border-white/10 flex flex-col items-center justify-center p-12 text-center transition-opacity duration-300 min-h-[500px]">
+                <div class="w-24 h-24 bg-dark-800 border border-white/5 rounded-full flex items-center justify-center shadow-[inset_0_0_20px_rgba(0,0,0,0.5)] mb-6 text-slate-500">
+                    <i class="fa-solid fa-chart-line text-5xl opacity-50"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">Awaiting Data</h3>
+                <p class="text-slate-400 max-w-sm">Enter your monthly kWh usage to generate your real-time electricity and CO₂ emissions dashboard.</p>
+            </div>
+
+            <!-- Results Data (Hidden initially) -->
+            <div id="tracker-results" class="hidden opacity-0 transition-opacity duration-500 space-y-6">
+                
+                <!-- Main KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Bill Prediction -->
+                    <div class="feature-card p-6 rounded-3xl flex items-center justify-between border-t-2 border-t-blue-500/50">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-1">Predicted Bill</p>
+                            <h3 class="text-4xl font-black text-white">₹<span id="res-bill">0.00</span></h3>
+                            <p class="text-xs text-blue-400 mt-2 font-medium bg-blue-500/10 inline-block px-2 py-1 rounded border border-blue-500/20">Based on tiered pricing</p>
+                        </div>
+                        <div class="w-16 h-16 bg-blue-500/10 rounded-2xl flex items-center justify-center border border-blue-500/30">
+                            <i class="fa-solid fa-file-invoice-dollar text-3xl text-blue-400"></i>
+                        </div>
+                    </div>
+
+                    <!-- Carbon Footprint -->
+                    <div class="feature-card p-6 rounded-3xl flex items-center justify-between border-t-2 border-t-emerald-500/50 relative overflow-hidden text-white bg-grid">
+                        <div class="relative z-10">
+                            <p class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-1">Carbon Footprint</p>
+                            <h3 class="text-4xl font-black text-white"><span id="res-co2">0</span> <span class="text-xl font-medium text-slate-400">kg CO₂</span></h3>
+                            <p class="text-xs text-emerald-400 mt-2 font-medium bg-emerald-500/10 inline-block px-2 py-1 rounded border border-emerald-500/20">Produced this month</p>
+                        </div>
+                        <div class="w-16 h-16 bg-emerald-500/10 rounded-2xl flex items-center justify-center relative z-10 border border-emerald-500/30">
+                            <i class="fa-solid fa-cloud text-3xl text-emerald-400"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Real-Time Alerts Box -->
+                <div class="feature-card p-8 rounded-3xl border border-white/5">
+                    <h3 class="text-xl font-bold text-white border-b border-white/10 pb-4 mb-6 flex items-center">
+                        <i class="fa-solid fa-bell text-amber-500 mr-3"></i> AI Energy Insights & Alerts
+                    </h3>
+                    
+                    <div id="alerts-container" class="space-y-4">
+                        <!-- Appended dynamically via JS -->
+                    </div>
+                    
+                    <div id="normal-usage" class="hidden flex items-start gap-4 p-5 bg-neon/10 rounded-2xl border border-neon/30 backdrop-blur-md">
+                        <div class="mt-1 w-10 h-10 bg-neon/20 rounded-full flex items-center justify-center flex-shrink-0 border border-neon/50">
+                            <i class="fa-solid fa-thumbs-up text-neon"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white mb-1 tracking-wide">Great Job!</h4>
+                            <p class="text-slate-300 text-sm">Your electricity usage is within efficient limits. Keep up the good work to stay sustainable!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actionable Tips -->
+                <div class="relative rounded-3xl p-8 text-white overflow-hidden shadow-[0_0_30px_rgba(0,255,156,0.15)] bg-dark-card border border-neon/30">
+                    <div class="absolute inset-0 bg-gradient-to-br from-neon/10 to-transparent"></div>
+                    <div class="absolute right-0 top-0 w-64 h-64 bg-neon/20 rounded-full blur-[80px] pointer-events-none transform translate-x-1/2 -translate-y-1/2"></div>
+                    
+                    <div class="relative z-10">
+                        <h3 class="text-xl font-bold mb-6 flex items-center gap-2"><i class="fa-solid fa-lightbulb text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]"></i> Ways to Offset This Footprint</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-center gap-4 bg-dark-800/80 p-5 rounded-2xl border border-white/10 hover:border-neon hover:shadow-[0_0_15px_rgba(0,255,156,0.2)] transition-all">
+                                <i class="fa-solid fa-tree bg-emerald-500/20 text-emerald-400 p-3 rounded-xl border border-emerald-500/30 text-xl"></i>
+                                <span class="text-slate-300">Plant approximately <strong class="text-white text-lg"><span id="res-trees">0</span> trees</strong> to offset this month's emissions.</span>
+                            </li>
+                            <li class="flex items-center gap-4 bg-dark-800/80 p-5 rounded-2xl border border-white/10 hover:border-amber-400 hover:shadow-[0_0_15px_rgba(251,191,36,0.2)] transition-all">
+                                <i class="fa-solid fa-solar-panel bg-amber-500/20 text-amber-400 p-3 rounded-xl border border-amber-500/30 text-xl"></i>
+                                <span class="text-slate-300">Switching to Solar eliminates this CO₂ output completely. <a href="/hub" class="underline font-bold text-amber-400 hover:text-white transition-colors">See Calculator</a></span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Emergency High Bill Modal (Hidden by Default) -->
+        <div id="high-bill-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
+            <div class="bg-dark-card border-2 border-red-500 rounded-3xl p-8 max-w-lg w-full mx-4 shadow-[0_0_50px_rgba(239,68,68,0.3)] transform scale-95 transition-transform duration-300 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-red-500/20 rounded-bl-full blur-xl pointer-events-none"></div>
+                
+                <div class="w-20 h-20 mx-auto bg-red-500/10 border-2 border-red-500 rounded-full flex items-center justify-center text-red-500 mb-6 shadow-[0_0_30px_rgba(239,68,68,0.5)] pulse-glow">
+                    <i class="fa-solid fa-triangle-exclamation text-4xl"></i>
+                </div>
+                
+                <h3 class="text-3xl font-black text-white text-center mb-2">High Bill Alert!</h3>
+                <p class="text-slate-300 text-center mb-6">Your predicted electricity bill may exceed <span class="text-red-400 font-bold">₹2500</span> this month.</p>
+                
+                <div class="bg-darker border border-red-500/30 rounded-2xl p-5 mb-8">
+                    <h4 class="font-bold text-red-400 mb-3 flex items-center gap-2"><i class="fa-solid fa-bolt"></i> Immediate Actions to Reduce Bill:</h4>
+                    <ul class="space-y-3 text-sm text-slate-300">
+                        <li class="flex items-start gap-3"><i class="fa-regular fa-circle-check text-red-400 mt-1"></i> <span><strong>Reduce AC Usage:</strong> Set thermostat to 24°C and ensure doors/windows are closed.</span></li>
+                        <li class="flex items-start gap-3"><i class="fa-regular fa-circle-check text-red-400 mt-1"></i> <span><strong>Turn Off Standby Appliances:</strong> Unplug TVs, microwaves, and chargers when not in use.</span></li>
+                        <li class="flex items-start gap-3"><i class="fa-regular fa-circle-check text-red-400 mt-1"></i> <span><strong>Shift Loads:</strong> Avoid running heavy appliances during peak hours (6 PM - 10 PM).</span></li>
+                    </ul>
+                </div>
+                
+                <button id="close-high-bill" class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-4 rounded-xl transition-colors shadow-[0_0_20px_rgba(239,68,68,0.4)] relative z-10">
+                    I Understand
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('tracker-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const units = document.getElementById('units').value;
+        const btn = e.target.querySelector('button');
+        
+        const oldText = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...';
+        btn.classList.add('opacity-80', 'cursor-not-allowed');
+        
+        try {
+            const response = await fetch('/api/tracker/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ units: units })
+            });
+            const data = await response.json();
+            
+            // Hide empty state, show results
+            document.getElementById('tracker-empty').classList.add('hidden');
+            const resultsDiv = document.getElementById('tracker-results');
+            resultsDiv.classList.remove('hidden');
+            
+            setTimeout(() => {
+                resultsDiv.classList.remove('opacity-0');
+            }, 50);
+            
+            // Populate data
+            document.getElementById('res-bill').innerHTML = data.predicted_bill.toFixed(2);
+            document.getElementById('res-co2').innerHTML = data.co2_emissions_kg.toFixed(1);
+            
+            const treeOffset = Math.ceil(data.co2_emissions_kg / 20);
+            document.getElementById('res-trees').innerHTML = treeOffset;
+            
+            // Handle Emergency Alert
+            if (data.high_bill_alert) {
+                const modal = document.getElementById('high-bill-modal');
+                const modalContent = modal.querySelector('div');
+                
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    modalContent.classList.remove('scale-95');
+                }, 50);
+                
+                // Trigger Browser Vibration
+                if (navigator.vibrate) {
+                    navigator.vibrate([200, 100, 200, 100, 400]);
+                }
+                
+                document.getElementById('close-high-bill').addEventListener('click', () => {
+                    modal.classList.add('opacity-0', 'pointer-events-none');
+                    modalContent.classList.add('scale-95');
+                }, { once: true });
+            }
+            
+            // Populate alerts
+            const alertsContainer = document.getElementById('alerts-container');
+            const normalUsageIndicator = document.getElementById('normal-usage');
+            alertsContainer.innerHTML = ''; 
+            
+            if (data.alerts && data.alerts.length > 0) {
+                normalUsageIndicator.classList.add('hidden');
+                data.alerts.forEach(alertText => {
+                    const alertDiv = document.createElement('div');
+                    
+                    if (alertText.includes('CRITICAL')) {
+                        alertDiv.className = 'flex items-start gap-4 p-5 bg-red-500/10 rounded-2xl border border-red-500/30 shadow-[inset_0_0_15px_rgba(239,68,68,0.1)]';
+                        alertDiv.innerHTML = `
+                            <div class="mt-1 w-10 h-10 bg-red-500/20 rounded-full flex items-center justify-center flex-shrink-0 text-red-400 border border-red-500/50 shadow-[0_0_10px_rgba(239,68,68,0.4)]">
+                                <i class="fa-solid fa-triangle-exclamation pulse-glow"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-1">Critical Insight</h4>
+                                <p class="text-red-300 text-sm">${alertText}</p>
+                            </div>
+                        `;
+                    } else if (alertText.includes('High')) {
+                       alertDiv.className = 'flex items-start gap-4 p-5 bg-amber-500/10 rounded-2xl border border-amber-500/30 shadow-[inset_0_0_15px_rgba(245,158,11,0.1)]';
+                        alertDiv.innerHTML = `
+                            <div class="mt-1 w-10 h-10 bg-amber-500/20 rounded-full flex items-center justify-center flex-shrink-0 text-amber-400 border border-amber-500/50">
+                                <i class="fa-solid fa-circle-exclamation"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-1">High Usage Alert</h4>
+                                <p class="text-amber-300 text-sm">${alertText}</p>
+                            </div>
+                        `; 
+                    } else if (alertText.includes('Optimization') || alertText.includes('Smart Reminder')) {
+                        // AI Tracking Insights
+                        const title = alertText.includes('Optimization') ? 'Optimization Strategy' : 'Smart Reminder';
+                        const icon = alertText.includes('Optimization') ? 'fa-wand-magic-sparkles' : 'fa-clock';
+                        const colorClass = alertText.includes('Optimization') ? 'neon' : 'emerald-400';
+                        const hexLight = alertText.includes('Optimization') ? '#00ff9c' : '#34d399';
+                        
+                        alertDiv.className = `flex items-start gap-4 p-5 bg-darker rounded-2xl border border-white/10 hover:border-white/30 transition-all`;
+                        alertDiv.innerHTML = `
+                            <div class="mt-1 w-10 h-10 bg-dark-800 rounded-full flex items-center justify-center flex-shrink-0 text-${colorClass} border border-white/5 shadow-[inset_0_0_10px_rgba(0,0,0,0.5)]">
+                                <i class="fa-solid ${icon}"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-1">${title}</h4>
+                                <p class="text-slate-300 text-sm">${alertText}</p>
+                            </div>
+                        `; 
+                    } else {
+                        // General tip
+                        alertDiv.className = 'flex items-start gap-4 p-5 bg-blue-500/10 rounded-2xl border border-blue-500/30 shadow-[inset_0_0_15px_rgba(59,130,246,0.1)]';
+                        alertDiv.innerHTML = `
+                            <div class="mt-1 w-10 h-10 bg-blue-500/20 rounded-full flex items-center justify-center flex-shrink-0 text-blue-400 border border-blue-500/50">
+                                <i class="fa-solid fa-lightbulb text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white mb-1">Energy Insight</h4>
+                                <p class="text-blue-300 text-sm">${alertText}</p>
+                            </div>
+                        `; 
+                    }
+                    alertsContainer.appendChild(alertDiv);
+                });
+            } else {
+                normalUsageIndicator.classList.remove('hidden');
+            }
+            
+        } catch (error) {
+            alert('Error analyzing usage data. Please try again.');
+            console.error(error);
+        } finally {
+            btn.innerHTML = oldText;
+            btn.classList.remove('opacity-80', 'cursor-not-allowed');
+        }
+    });
+</script>
+{% endblock %}

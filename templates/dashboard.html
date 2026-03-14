@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="bg-darker border-t border-neon/10 py-16 relative overflow-hidden">
+    <!-- Ambient Green Glow behind header -->
+    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-neon/10 rounded-full blur-[100px] pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center animate-fade-in-up relative z-10">
+        <div class="w-16 h-16 mx-auto bg-neon/10 rounded-2xl border border-neon/30 flex items-center justify-center text-neon mb-6 shadow-[0_0_20px_rgba(0,255,156,0.3)] float-anim">
+            <i class="fa-solid fa-chart-column text-3xl"></i>
+        </div>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4">Community Energy <span class="neon-text">Dashboard</span></h1>
+        <p class="text-xl text-slate-400 max-w-3xl mx-auto">Real-time statistics demonstrating our collective push towards clean energy and reduced carbon footprints.</p>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <!-- KPI Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 animate-fade-in-up">
+        <!-- KPI 1 -->
+        <div class="bg-dark-card border border-white/10 rounded-3xl p-6 shadow-[0_0_30px_rgba(0,0,0,0.5)] relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-24 h-24 bg-neon/10 rounded-bl-full pointer-events-none transition-transform group-hover:scale-110"></div>
+            <div class="flex justify-between items-start mb-4 relative z-10">
+                <div class="w-12 h-12 bg-neon/20 rounded-xl flex items-center justify-center text-neon border border-neon/30">
+                    <i class="fa-solid fa-bolt text-xl"></i>
+                </div>
+                <span class="bg-neon/10 text-neon text-xs font-bold px-2 py-1 rounded-full border border-neon/30">+12% this month</span>
+            </div>
+            <p class="text-slate-400 font-semibold mb-1 relative z-10 uppercase tracking-wider text-sm">Total Energy Saved</p>
+            <h3 class="text-3xl font-black text-white relative z-10"><span id="kpi-saved" class="dynamic-counter" data-target="245000">0</span> <span class="text-lg font-medium text-slate-500">kWh</span></h3>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="bg-dark-card border border-white/10 rounded-3xl p-6 shadow-[0_0_30px_rgba(0,0,0,0.5)] relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-24 h-24 bg-emerald-500/10 rounded-bl-full pointer-events-none transition-transform group-hover:scale-110"></div>
+            <div class="flex justify-between items-start mb-4 relative z-10">
+                <div class="w-12 h-12 bg-emerald-500/20 rounded-xl flex items-center justify-center text-emerald-400 border border-emerald-500/30">
+                    <i class="fa-solid fa-cloud text-xl"></i>
+                </div>
+                <span class="bg-emerald-500/10 text-emerald-400 text-xs font-bold px-2 py-1 rounded-full border border-emerald-500/30">-8% this month</span>
+            </div>
+            <p class="text-slate-400 font-semibold mb-1 relative z-10 uppercase tracking-wider text-sm">Carbon Emission Reduction</p>
+            <h3 class="text-3xl font-black text-white relative z-10"><span id="kpi-co2" class="dynamic-counter" data-target="192000">0</span> <span class="text-lg font-medium text-slate-500">kg CO₂</span></h3>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="bg-dark-card border border-white/10 rounded-3xl p-6 shadow-[0_0_30px_rgba(0,0,0,0.5)] relative overflow-hidden group">
+            <div class="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-bl-full pointer-events-none transition-transform group-hover:scale-110"></div>
+            <div class="flex justify-between items-start mb-4 relative z-10">
+                <div class="w-12 h-12 bg-amber-500/20 rounded-xl flex items-center justify-center text-amber-400 border border-amber-500/30">
+                    <i class="fa-solid fa-solar-panel text-xl"></i>
+                </div>
+                <span class="bg-amber-500/10 text-amber-400 text-xs font-bold px-2 py-1 rounded-full border border-amber-500/30">+45 new installs</span>
+            </div>
+            <p class="text-slate-400 font-semibold mb-1 relative z-10 uppercase tracking-wider text-sm">Solar Adoptions</p>
+            <h3 class="text-3xl font-black text-white relative z-10"><span id="kpi-solar" class="dynamic-counter" data-target="1240">0</span> <span class="text-lg font-medium text-slate-500">homes</span></h3>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-fade-in-up delay-100">
+        <!-- Monthly Usage Trends -->
+        <div class="bg-dark-card border border-white/5 rounded-3xl p-6 lg:p-8 shadow-[0_0_40px_rgba(0,0,0,0.6)] backdrop-blur-md">
+            <h3 class="text-xl font-bold text-white mb-6 border-b border-white/10 pb-4 flex items-center gap-3">
+                <i class="fa-solid fa-chart-line text-blue-400"></i> Community Usage vs Savings
+            </h3>
+            <div class="w-full h-[300px]">
+                <canvas id="usageChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Renewable Distribution -->
+        <div class="bg-dark-card border border-white/5 rounded-3xl p-6 lg:p-8 shadow-[0_0_40px_rgba(0,0,0,0.6)] backdrop-blur-md">
+            <h3 class="text-xl font-bold text-white mb-6 border-b border-white/10 pb-4 flex items-center gap-3">
+                <i class="fa-solid fa-chart-pie text-neon"></i> Energy Source Distribution
+            </h3>
+            <div class="w-full h-[300px] flex justify-center">
+                <canvas id="sourceChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        
+        // Fetch chart data from backend
+        try {
+            const response = await fetch('/api/dashboard/stats');
+            const data = await response.json();
+            
+            Chart.defaults.color = '#94a3b8'; // text-slate-400
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            
+            // 1. Bar/Line Mixed Chart
+            const usageCtx = document.getElementById('usageChart').getContext('2d');
+            new Chart(usageCtx, {
+                type: 'bar',
+                data: {
+                    labels: data.usage_trends.months,
+                    datasets: [
+                        {
+                            type: 'line',
+                            label: 'Average Energy Saved (kWh)',
+                            data: data.usage_trends.savings,
+                            borderColor: '#00ff9c',
+                            backgroundColor: 'rgba(0, 255, 156, 0.2)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#0b0f14',
+                            pointBorderColor: '#00ff9c',
+                            pointBorderWidth: 2,
+                            pointRadius: 4
+                        },
+                        {
+                            type: 'bar',
+                            label: 'Average Consumption (kWh)',
+                            data: data.usage_trends.consumption,
+                            backgroundColor: 'rgba(59, 130, 246, 0.8)', // blue-500
+                            borderRadius: 6,
+                            borderSkipped: false,
+                            barPercentage: 0.6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } },
+                        tooltip: { backgroundColor: '#0f172a', titleColor: '#fff', bodyColor: '#cbd5e1', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, padding: 12 }
+                    },
+                    scales: {
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, border: { display: false } },
+                        x: { grid: { display: false }, border: { display: false } }
+                    }
+                }
+            });
+
+            // 2. Doughnut Chart
+            const sourceCtx = document.getElementById('sourceChart').getContext('2d');
+            new Chart(sourceCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.renewable_adoption.labels,
+                    datasets: [{
+                        data: data.renewable_adoption.values,
+                        backgroundColor: [
+                            '#00ff9c', // Neon
+                            '#f59e0b', // Amber 500
+                            '#3b82f6', // Blue 500
+                            '#334155'  // Slate 700 (Grid)
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#0b0f14', // Match background
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { position: 'right', labels: { usePointStyle: true, padding: 20 } },
+                        tooltip: { backgroundColor: '#0f172a', titleColor: '#fff', bodyColor: '#cbd5e1', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1 }
+                    }
+                }
+            });
+            
+        } catch (error) {
+            console.error('Failed to load chart data:', error);
+        }
+    });
+</script>
+{% endblock %}

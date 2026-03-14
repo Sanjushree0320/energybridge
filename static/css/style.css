@@ -1,0 +1,180 @@
+/* Reset & Base Variables */
+:root {
+  --bg-dark: #0b0f14;
+  --bg-darker: #06090c;
+  --bg-card: rgba(15, 23, 42, 0.6);
+  --neon-green: #00ff9c;
+  --text-main: #e2e8f0;
+  --text-muted: #94a3b8;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+}
+
+/* Typography Selection */
+::selection {
+    background-color: var(--neon-green);
+    color: var(--bg-darker);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-darker);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 156, 0.3);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--neon-green);
+}
+
+/* Neon Glow Utilities */
+.neon-text {
+    color: var(--neon-green);
+    text-shadow: 0 0 10px rgba(0, 255, 156, 0.5),
+                 0 0 20px rgba(0, 255, 156, 0.3);
+}
+
+.neon-border {
+    border: 1px solid rgba(0, 255, 156, 0.5);
+    box-shadow: 0 0 10px rgba(0, 255, 156, 0.2),
+                inset 0 0 10px rgba(0, 255, 156, 0.1);
+}
+
+.neon-border:hover {
+    border-color: var(--neon-green);
+    box-shadow: 0 0 20px rgba(0, 255, 156, 0.4),
+                inset 0 0 15px rgba(0, 255, 156, 0.2);
+}
+
+.neon-btn {
+    background: transparent;
+    border: 1px solid var(--neon-green);
+    color: var(--neon-green);
+    box-shadow: 0 0 10px rgba(0, 255, 156, 0.2);
+    transition: all 0.3s ease;
+}
+
+.neon-btn:hover {
+    background: var(--neon-green);
+    color: var(--bg-dark);
+    box-shadow: 0 0 20px rgba(0, 255, 156, 0.6),
+                0 0 40px rgba(0, 255, 156, 0.4);
+    transform: translateY(-2px);
+}
+
+.neon-btn-solid {
+    background: var(--neon-green);
+    color: var(--bg-dark);
+    border: 1px solid var(--neon-green);
+    box-shadow: 0 0 15px rgba(0, 255, 156, 0.4);
+    transition: all 0.3s ease;
+    font-weight: 700;
+}
+
+.neon-btn-solid:hover {
+    background: #00e68c;
+    box-shadow: 0 0 25px rgba(0, 255, 156, 0.7),
+                0 0 50px rgba(0, 255, 156, 0.5);
+    transform: translateY(-2px);
+}
+
+/* Card Glow Links & FX */
+.feature-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Inner glow overlay on hover */
+.feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(0, 255, 156, 0);
+    transition: all 0.4s ease;
+}
+
+/* Ambient bottom glow */
+.feature-card::after {
+    content: '';
+    position: absolute;
+    bottom: -50px; left: 50%;
+    transform: translateX(-50%);
+    width: 100px; height: 100px;
+    background: var(--neon-green);
+    filter: blur(60px);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    z-index: -1;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    border-color: rgba(0, 255, 156, 0.3);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 
+                0 0 20px rgba(0, 255, 156, 0.15);
+}
+
+.feature-card:hover::before {
+    box-shadow: inset 0 0 0 1px rgba(0, 255, 156, 0.5);
+}
+
+.feature-card:hover::after {
+    opacity: 0.15;
+}
+
+/* Animations */
+.animate-fade-in-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+}
+
+.animate-fade-in-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.pulse-glow {
+    animation: pulseGlow 3s infinite alternate;
+}
+
+@keyframes pulseGlow {
+    0% {
+        box-shadow: 0 0 10px rgba(0, 255, 156, 0.2);
+    }
+    100% {
+        box-shadow: 0 0 30px rgba(0, 255, 156, 0.6), 0 0 60px rgba(0, 255, 156, 0.2);
+    }
+}
+
+.float-anim {
+    animation: floating 6s ease-in-out infinite;
+}
+
+@keyframes floating {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+    100% { transform: translateY(0); }
+}
+
+/* Particle / SVG background helpers */
+.bg-grid {
+    background-size: 40px 40px;
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+}

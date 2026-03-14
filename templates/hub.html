@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="bg-darker border-t border-neon/10 py-16 relative overflow-hidden">
+    <div class="absolute top-0 right-0 w-64 h-64 bg-neon/5 rounded-full blur-[80px] pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center animate-fade-in-up">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4">Clean Energy <span class="neon-text">Access Hub</span></h1>
+        <p class="text-xl text-slate-400 max-w-3xl mx-auto">Understanding solar and wind energy benefits, and estimating your transition costs.</p>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    
+    <!-- Educational Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-20 animate-fade-in-up">
+        <!-- Solar Energy -->
+        <div class="feature-card rounded-3xl p-8 md:p-10">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-amber-400/10 rounded-bl-full pointer-events-none transition-transform duration-700"></div>
+            <div class="w-16 h-16 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-center mb-6">
+                <i class="fa-solid fa-sun text-3xl text-amber-500"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-white mb-4">Solar Energy</h2>
+            <p class="text-slate-300 mb-6 leading-relaxed bg-dark-800 p-4 rounded-xl border border-white/5">
+                Solar energy harnesses the sun's radiation using photovoltaic (PV) panels to generate electricity. It is abundant, clean, and increasingly affordable.
+            </p>
+            <h3 class="font-semibold text-slate-200 mb-3 uppercase tracking-wide text-sm neon-text">Key Benefits</h3>
+            <ul class="space-y-3">
+                <li class="flex items-start gap-3 text-slate-400">
+                    <i class="fa-solid fa-check text-neon mt-1"></i>
+                    <span><strong class="text-white">Drastically reduced electricity bills</strong> - generate your own power.</span>
+                </li>
+                <li class="flex items-start gap-3 text-slate-400">
+                    <i class="fa-solid fa-check text-neon mt-1"></i>
+                    <span><strong class="text-white">Low maintenance costs</strong> - panels have a 25+ year lifespan.</span>
+                </li>
+                <li class="flex items-start gap-3 text-slate-400">
+                    <i class="fa-solid fa-check text-neon mt-1"></i>
+                    <span><strong class="text-white">Zero emissions</strong> - reduce your reliance on fossil fuels completely.</span>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Wind Energy -->
+        <div class="feature-card rounded-3xl p-8 md:p-10">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-bl-full pointer-events-none transition-transform duration-700"></div>
+            <div class="w-16 h-16 bg-blue-500/10 border border-blue-500/30 rounded-2xl flex items-center justify-center mb-6">
+                <i class="fa-solid fa-wind text-3xl text-blue-400"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-white mb-4">Wind Energy</h2>
+            <p class="text-slate-300 mb-6 leading-relaxed bg-dark-800 p-4 rounded-xl border border-white/5">
+                Wind power uses turbines to convert kinetic energy into electrical power. It is highly efficient for rural areas, communities, or large-scale farms.
+            </p>
+            <h3 class="font-semibold text-slate-200 mb-3 uppercase tracking-wide text-sm neon-text">Key Benefits</h3>
+            <ul class="space-y-3">
+                <li class="flex items-start gap-3 text-slate-400">
+                    <i class="fa-solid fa-check text-neon mt-1"></i>
+                    <span><strong class="text-white">Cost-effective</strong> for community-level implementations.</span>
+                </li>
+                <li class="flex items-start gap-3 text-slate-400">
+                    <i class="fa-solid fa-check text-neon mt-1"></i>
+                    <span><strong class="text-white">Space efficient</strong> - farm land can still be used around turbines.</span>
+                </li>
+                <li class="flex items-start gap-3 text-slate-400">
+                    <i class="fa-solid fa-check text-neon mt-1"></i>
+                    <span><strong class="text-white">Creates jobs</strong> in manufacturing, installation, and maintenance.</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Solar Installation Cost Calculator -->
+    <div class="bg-dark-card border border-neon/30 rounded-3xl shadow-[0_0_30px_rgba(0,255,156,0.1)] overflow-hidden animate-fade-in-up">
+        <div class="grid grid-cols-1 lg:grid-cols-5">
+            <div class="p-10 lg:p-12 lg:col-span-2 text-dark bg-neon relative overflow-hidden flex flex-col justify-center">
+                <!-- Abstract patterns -->
+                <div class="absolute top-0 left-0 w-full h-full opacity-20 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PGRlZnM+PHBhdHRlcm4gaWQ9InBhdHRlcm4iIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTTAgMGg0MHY0MEgweiIgZmlsbD0ibm9uZSIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjEiIGZpbGw9IiNmZmYiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjcGF0dGVybikiLz48L3N2Zz4=')]"></div>
+                <div class="relative z-10">
+                    <div class="w-16 h-16 bg-dark/20 rounded-2xl flex items-center justify-center mb-6">
+                        <i class="fa-solid fa-calculator text-3xl text-dark"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold mb-4">Solar ROI Calculator</h2>
+                    <p class="text-dark/80 mb-8 font-medium">Calculate your estimated installation costs, required system size, and monthly savings to see if going solar is right for you.</p>
+                    <div class="bg-white/20 p-5 rounded-xl border border-dark/10 backdrop-blur-sm shadow-inner text-dark">
+                        <h4 class="font-bold mb-2"><i class="fa-solid fa-lightbulb mr-2"></i> Did you know?</h4>
+                        <p class="text-sm font-medium">The average solar panel payback period is between 6 to 9 years, after which your electricity is essentially free!</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-10 lg:p-12 lg:col-span-3 bg-dark-card border-l border-white/5">
+                <form id="solar-form" class="space-y-6">
+                    <div>
+                        <label for="roof_area" class="block text-sm font-semibold text-slate-300 mb-2">Available Roof Area (sq meters)</label>
+                        <div class="relative">
+                            <input type="number" id="roof_area" required min="10" placeholder="e.g., 50" class="w-full px-4 py-3 rounded-lg border border-white/10 focus:ring-1 focus:ring-neon focus:border-neon outline-none transition-shadow pl-12 bg-dark-800 text-white placeholder-slate-500">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-neon">
+                                <i class="fa-solid fa-house"></i>
+                            </div>
+                        </div>
+                        <p class="mt-1 text-xs text-slate-500">Typical household roof space: 40-70 sq meters</p>
+                    </div>
+                    
+                    <div>
+                        <label for="monthly_bill" class="block text-sm font-semibold text-slate-300 mb-2">Current Monthly Electricity Bill (₹)</label>
+                        <div class="relative">
+                            <input type="number" id="monthly_bill" required min="0" placeholder="e.g., 2000" class="w-full px-4 py-3 rounded-lg border border-white/10 focus:ring-1 focus:ring-neon focus:border-neon outline-none transition-shadow pl-12 bg-dark-800 text-white placeholder-slate-500">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-neon font-bold">
+                                ₹
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="w-full neon-btn-solid text-dark py-4 px-8 rounded-xl transition-all mt-4 font-bold">
+                        Calculate Estimate <i class="fa-solid fa-bolt ml-2"></i>
+                    </button>
+                </form>
+
+                <!-- Results Section (Hidden initially) -->
+                <div id="calculator-results" class="mt-10 hidden opacity-0 transition-opacity duration-500">
+                    <h3 class="text-xl font-bold text-white border-b border-white/10 pb-3 mb-6 neon-text">Your Personal Estimate</h3>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-dark-800 border border-white/5 p-5 rounded-2xl text-center shadow-[inset_0_0_20px_rgba(0,0,0,0.5)]">
+                            <p class="text-sm text-slate-400 font-medium mb-1">System Size</p>
+                            <p class="text-2xl font-bold text-white"><span id="res-size" class="text-blue-400">0</span> kW</p>
+                        </div>
+                        <div class="bg-dark-800 border border-white/5 p-5 rounded-2xl text-center shadow-[inset_0_0_20px_rgba(0,0,0,0.5)]">
+                            <p class="text-sm text-slate-400 font-medium mb-1">Estimated Cost</p>
+                            <p class="text-2xl font-bold text-white">₹<span id="res-cost" class="text-amber-400">0</span></p>
+                        </div>
+                        <div class="bg-dark-800 border border-neon/30 p-5 rounded-2xl text-center relative overflow-hidden shadow-[0_0_15px_rgba(0,255,156,0.15)]">
+                            <div class="absolute top-0 right-0 w-20 h-20 bg-neon/10 rounded-bl-full z-0 pointer-events-none blur-xl"></div>
+                            <p class="relative z-10 text-sm text-slate-400 font-medium mb-1">Monthly Savings</p>
+                            <p class="relative z-10 text-2xl font-bold text-white">~₹<span id="res-savings" class="neon-text">0</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 bg-neon/5 border border-neon/20 p-4 rounded-xl flex items-start gap-4 backdrop-blur-sm">
+                        <i class="fa-solid fa-circle-info text-neon mt-1"></i>
+                        <p class="text-sm text-slate-300">This is highly estimated. The actual cost will depend on local labor, panel brand, and specific roof inclination. Check the <a href="/subsidy" class="font-bold underline neon-text hover:text-white transition-colors">Subsidies Page</a> to see if government rebates apply to you!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('solar-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const roofArea = document.getElementById('roof_area').value;
+        const monthlyBill = document.getElementById('monthly_bill').value;
+        const btn = e.target.querySelector('button');
+        
+        // Visual indicator
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Calculating...';
+        btn.classList.add('opacity-80', 'cursor-not-allowed');
+        
+        try {
+            const response = await fetch('/api/calculator/solar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ roof_area: roofArea, monthly_bill: monthlyBill })
+            });
+            const data = await response.json();
+            
+            document.getElementById('res-size').textContent = data.system_size_kw;
+            document.getElementById('res-cost').textContent = data.estimated_cost.toLocaleString();
+            document.getElementById('res-savings').textContent = data.estimated_monthly_savings.toLocaleString();
+            
+            const resultsDiv = document.getElementById('calculator-results');
+            resultsDiv.classList.remove('hidden');
+            // Allow display block to render before opacity transition
+            setTimeout(() => {
+                resultsDiv.classList.remove('opacity-0');
+            }, 50);
+            
+        } catch (error) {
+            alert('Error calculating estimate. Please try again.');
+            console.error(error);
+        } finally {
+            btn.innerHTML = 'Calculate Estimate <i class="fa-solid fa-bolt ml-2"></i>';
+            btn.classList.remove('opacity-80', 'cursor-not-allowed');
+        }
+    });
+</script>
+{% endblock %}

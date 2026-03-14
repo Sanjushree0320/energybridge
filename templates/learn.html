@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="relative min-h-[80vh] pt-12 pb-20">
+    <!-- Background Glows -->
+    <div class="absolute top-0 left-1/4 w-96 h-96 bg-neon/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <!-- Header -->
+        <div class="text-center mb-16 animate-fade-in-up">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4">
+                Sustainability <span class="neon-text">Learning Hub</span>
+            </h1>
+            <p class="text-slate-400 max-w-2xl mx-auto">
+                Discover the power of clean energy, earn Eco-Points, and become a sustainability champion.
+            </p>
+        </div>
+
+        <!-- Learning Sections -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-20">
+            <!-- Solar -->
+            <div class="bg-dark-card border border-white/10 rounded-3xl p-8 hover:border-yellow-400/30 transition-all group animate-fade-in-up">
+                <div class="w-14 h-14 rounded-2xl bg-yellow-400/10 border border-yellow-400/30 flex items-center justify-center text-yellow-400 mb-6 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-sun text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-4">Solar Energy</h3>
+                <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                    Solar power is the most abundant energy source on Earth. By converting sunlight into electricity using photovoltaic panels, we can power entire cities without carbon emissions.
+                </p>
+                <ul class="space-y-2 text-xs text-slate-500">
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-neon"></i> Reduces energy bills</li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-neon"></i> Low maintenance costs</li>
+                </ul>
+            </div>
+
+            <!-- Wind -->
+            <div class="bg-dark-card border border-white/10 rounded-3xl p-8 hover:border-blue-400/30 transition-all group animate-fade-in-up" style="animation-delay: 0.1s">
+                <div class="w-14 h-14 rounded-2xl bg-blue-400/10 border border-blue-400/30 flex items-center justify-center text-blue-400 mb-6 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-wind text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-4">Wind Energy</h3>
+                <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                    Wind turbines capture the kinetic energy of wind and turn it into mechanical power then electricity. It's an efficient way to harness nature's constant motion.
+                </p>
+                <ul class="space-y-2 text-xs text-slate-500">
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-neon"></i> Zero emissions</li>
+                    <li class="flex items-center gap-2"><i class="fa-solid fa-check text-neon"></i> Sustainable & infinite</li>
+                </ul>
+            </div>
+
+            <!-- Urban Awareness -->
+            <div class="bg-dark-card border border-neon/20 rounded-3xl p-8 hover:border-neon/50 transition-all group animate-fade-in-up shadow-[0_0_30px_rgba(0,255,156,0.05)]" style="animation-delay: 0.2s">
+                <div class="w-14 h-14 rounded-2xl bg-neon/10 border border-neon/30 flex items-center justify-center text-neon mb-6 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-city text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-4">Urban Awareness</h3>
+                <p class="text-slate-400 text-sm leading-relaxed mb-6">
+                    For high-rise residents, balancing the load during peak hours is crucial. By reducing AC usage between 6 PM - 10 PM, you help prevent rural blackouts.
+                </p>
+                <div class="bg-neon/10 rounded-xl p-4 border border-neon/20">
+                    <p class="text-xs text-neon font-medium">✨ Hackathon Goal: Bridge the urban-rural demand gap through conscious consumption.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-dark-card border border-white/10 rounded-[2.5rem] p-10 shadow-2xl relative overflow-hidden animate-fade-in-up">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-neon/10 rounded-bl-full blur-3xl pointer-events-none"></div>
+                
+                <div id="quiz-start-view" class="text-center space-y-8 relative z-10">
+                    <div class="w-20 h-20 bg-neon/10 border border-neon/30 text-neon rounded-full flex items-center justify-center mx-auto text-3xl pulse-glow">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-3xl font-bold text-white mb-3">Sustainability Quiz</h2>
+                        <p class="text-slate-400">Test your knowledge and earn 50 Eco-Points!</p>
+                    </div>
+                    <button id="start-quiz-btn" class="neon-btn-solid px-12 py-4 rounded-full font-bold text-lg hover:scale-105 transition-transform">
+                        Start Challenge
+                    </button>
+                </div>
+
+                <div id="quiz-question-view" class="hidden space-y-8 relative z-10">
+                    <div class="flex justify-between items-center text-sm mb-4">
+                        <span class="text-neon font-medium">Question <span id="q-num">1</span>/3</span>
+                        <span class="text-slate-500">Earn 50 Points</span>
+                    </div>
+                    <div class="w-full bg-dark-800 rounded-full h-1.5 overflow-hidden">
+                        <div id="quiz-progress" class="bg-neon h-full transition-all duration-500" style="width: 33%"></div>
+                    </div>
+                    
+                    <h3 id="question-text" class="text-2xl font-bold text-white py-4">Which of these is a non-renewable source of energy?</h3>
+                    
+                    <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Options injected here -->
+                    </div>
+                </div>
+
+                <div id="quiz-result-view" class="hidden text-center space-y-8 relative z-10">
+                    <div id="result-icon" class="w-24 h-24 rounded-full flex items-center justify-center mx-auto text-5xl">
+                        <i class="fa-solid fa-check-double text-neon"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-4xl font-extrabold text-white mb-2">Quiz Complete!</h2>
+                        <p id="result-text" class="text-slate-400 text-lg">You scored 3/3 and earned 50 Eco-Points!</p>
+                    </div>
+                    <div class="pt-4">
+                        <a href="/dashboard" class="neon-btn-solid px-10 py-3 rounded-full font-bold">View My Impact</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const startView = document.getElementById('quiz-start-view');
+        const questionView = document.getElementById('quiz-question-view');
+        const resultView = document.getElementById('quiz-result-view');
+        const startBtn = document.getElementById('start-quiz-btn');
+        
+        const qNum = document.getElementById('q-num');
+        const qText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const progress = document.getElementById('quiz-progress');
+        
+        const questions = [
+            {
+                q: "Which renewable energy source uses photovoltaic cells?",
+                options: ["Wind", "Solar", "Geothermal", "Coal"],
+                correct: 1
+            },
+            {
+                q: "What is the primary benefit of balancing energy load in urban areas?",
+                options: ["Increases bill cost", "Prevents rural blackouts", "Creates more wind", "No benefit"],
+                correct: 1
+            },
+            {
+                q: "Which of these devices consumes the most power typically?",
+                options: ["LED Bulb", "Laptop", "Air Conditioner", "Phone Charger"],
+                correct: 2
+            }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+
+        startBtn.addEventListener('click', () => {
+            startView.classList.add('hidden');
+            questionView.classList.remove('hidden');
+            loadQuestion();
+        });
+
+        function loadQuestion() {
+            const currentQ = questions[currentIdx];
+            qNum.textContent = currentIdx + 1;
+            qText.textContent = currentQ.q;
+            progress.style.width = `${((currentIdx + 1) / questions.length) * 100}%`;
+            
+            optionsContainer.innerHTML = '';
+            currentQ.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "bg-dark-800 border border-white/5 hover:border-neon/50 text-slate-300 p-5 rounded-2xl text-left transition-all hover:bg-dark-700 font-medium question-opt";
+                btn.textContent = opt;
+                btn.addEventListener('click', () => selectOption(i));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(idx) {
+            const isCorrect = idx === questions[currentIdx].correct;
+            if (isCorrect) score++;
+
+            // Visual feedback
+            const btns = optionsContainer.querySelectorAll('button');
+            btns.forEach((b, i) => {
+                b.disabled = true;
+                if (i === questions[currentIdx].correct) {
+                    b.classList.add('border-neon', 'bg-neon/10', 'text-neon');
+                } else if (i === idx && !isCorrect) {
+                    b.classList.add('border-red-500', 'bg-red-500/10', 'text-red-500');
+                }
+            });
+
+            setTimeout(() => {
+                currentIdx++;
+                if (currentIdx < questions.length) {
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            }, 1500);
+        }
+
+        function showResult() {
+            questionView.classList.add('hidden');
+            resultView.classList.remove('hidden');
+            
+            const earnedPoints = score * 20; // up to 60 points
+            document.getElementById('result-text').textContent = `You scored ${score}/${questions.length} and earned ${earnedPoints} Eco-Points!`;
+            
+            if (localStorage.getItem('ecoPoints')) {
+                let pts = parseInt(localStorage.getItem('ecoPoints'));
+                pts += earnedPoints; 
+                localStorage.setItem('ecoPoints', pts);
+                window.dispatchEvent(new Event('storage'));
+            }
+        }
+    });
+</script>
+{% endblock %}
